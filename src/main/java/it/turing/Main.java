@@ -1,4 +1,3 @@
-
 package it.turing;
 
 import com.formdev.flatlaf.FlatLightLaf;
@@ -8,10 +7,13 @@ import it.turing.service.PersonService;
 import it.turing.service.UserService;
 import it.turing.ui.window.AddressBookWindow;
 import it.turing.ui.window.LoginWindow;
+import lombok.extern.slf4j.Slf4j;
+
 import javax.swing.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+@Slf4j
 public class Main {
 
     public static void main(String[] args) {
@@ -24,24 +26,27 @@ public class Main {
 
                 // Verify database connection
                 try (Connection connection = databaseConfig.getConnection()) {
-                    System.out.println("Database connection successful!");
+                    log.info("Database connection successful");
                 }
 
                 LoginWindow loginWindow = getLoginWindow(databaseConfig);
-
                 loginWindow.setVisible(true);
+
             } catch (SQLException | IllegalStateException e) {
-                javax.swing.JOptionPane.showMessageDialog(
+                log.error("Unable to connect to the database", e);
+
+                JOptionPane.showMessageDialog(
                         null,
                         "Unable to connect to the database:\n" + e.getMessage(),
                         "Database Error",
-                        javax.swing.JOptionPane.ERROR_MESSAGE
+                        JOptionPane.ERROR_MESSAGE
                 );
             }
         });
     }
 
     private static LoginWindow getLoginWindow(DatabaseConfig databaseConfig) {
+
         PersonService personService = new PersonService(
                 new JdbcPersonRepository(databaseConfig)
         );
